@@ -262,4 +262,4 @@ $\lceil (20 \times 0.10) / 0.70 \rceil = \lceil 2.86 \rceil = 3$ hosts.
 - [Huawei Talent – catálogo de certificaciones](https://e.huawei.com/en/talent/cert/) (busca HCIA-Cloud Computing).
 - [Definición de cloud computing del NIST (SP 800-145)](https://csrc.nist.gov/publications/detail/sp/800-145/final), solo 3 páginas.
 
-⏭️ **Próximo módulo:** Virtualización de cómputo a fondo: tipos de hipervisor, cómo se reparte la CPU y la RAM entre VMs, y una primera mirada a FusionCompute.
+⏭️ **Próximo módulo:** [Virtualización de cómputo a fondo](modulo-02-virtualizacion-computo.md): tipos de hipervisor, cómo se reparte la CPU y la RAM entre VMs, y una primera mirada a FusionCompute.

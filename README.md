@@ -47,8 +47,8 @@ Ritmo sugerido: **3–5 horas por semana**. Si una semana no se puede, no pasa n
 | # | Módulo | Estado |
 |---|---|---|
 | 1 | [La nube explicada para alguien de redes](fase-1-cloud/modulo-01-fundamentos-cloud.md) | ✅ Listo |
-| 2 | Virtualización de cómputo (hipervisores, VMs, FusionCompute) | ⏳ Próximo |
-| 3 | Almacenamiento (bloque, archivo, objeto; RAID) | 🔒 |
+| 2 | [Virtualización de cómputo (hipervisores, VMs, FusionCompute)](fase-1-cloud/modulo-02-virtualizacion-computo.md) | ✅ Listo |
+| 3 | Almacenamiento (bloque, archivo, objeto; RAID) | ⏳ Próximo |
 | 4 | Redes virtuales (vSwitch, VLAN/VXLAN, SDN) | 🔒 |
 | 5 | Servicios de Huawei Cloud (ECS, VPC, OBS, EVS) | 🔒 |
 | 6 | Contenedores y Kubernetes en un vistazo | 🔒 |
