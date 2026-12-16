@@ -1,9 +1,9 @@
 # Módulo 2 · Virtualización de cómputo
 
-⏱️ **Tiempo estimado:** 2 sesiones de ~1 hora
-🎯 **Al terminar sabrás:** los tipos de hipervisor, cómo se virtualizan la CPU, la memoria y la E/S, cómo dimensionar vCPUs y RAM, y cómo funcionan FusionCompute, la alta disponibilidad (HA) y la migración en vivo.
+**Tiempo estimado:** 2 sesiones de ~1 hora
+**Al terminar sabrás:** los tipos de hipervisor, cómo se virtualizan la CPU, la memoria y la E/S, cómo dimensionar vCPUs y RAM, y cómo funcionan FusionCompute, la alta disponibilidad (HA) y la migración en vivo.
 
-📌 Viene del [Módulo 1](modulo-01-fundamentos-cloud.md), donde vimos que el **hipervisor** es el que divide un servidor físico en varias VMs. Ahora abrimos esa caja.
+Viene del [Módulo 1](modulo-01-fundamentos-cloud.md), donde vimos que el **hipervisor** es el que divide un servidor físico en varias VMs. Ahora abrimos esa caja.
 
 ---
 
@@ -31,7 +31,7 @@ flowchart TB
 | Uso típico | Centros de datos y nube | Laboratorios y pruebas |
 | Ejemplos | **Huawei FusionCompute**, VMware ESXi, KVM, Hyper-V | VirtualBox, VMware Workstation |
 
-💡 **Analogía de redes:** el tipo 1 es como el sistema operativo de un router (VRP en Huawei, IOS XE en Cisco) corriendo directo en el hardware. El tipo 2 es como un router virtual (eNSP, GNS3, EVE-NG) corriendo dentro de tu PC: sirve para practicar, no para producción.
+**Analogía de redes:** el tipo 1 es como el sistema operativo de un router (VRP en Huawei, IOS XE en Cisco) corriendo directo en el hardware. El tipo 2 es como un router virtual (eNSP, GNS3, EVE-NG) corriendo dentro de tu PC: sirve para practicar, no para producción.
 
 > **KVM + QEMU:** KVM es un módulo del kernel de Linux que lo convierte en hipervisor tipo 1, y QEMU emula los dispositivos (disco, tarjeta de red) de cada VM. **FusionCompute está basado en KVM**, igual que OpenStack y muchas nubes públicas. Aprender uno te sirve para todos.
 
@@ -49,7 +49,7 @@ Una CPU tiene "anillos" de privilegio: el sistema operativo vive en el anillo 0 
 |---|---|---|
 | **Virtualización completa** (traducción binaria) | El hipervisor "intercepta y traduce" las instrucciones peligrosas | No |
 | **Paravirtualización** | El SO invitado sabe que es virtual y le pide las cosas al hipervisor (*hypercalls*) | Sí |
-| **Asistida por hardware** (Intel VT-x, AMD-V) | La CPU trae un modo especial para VMs, sin traducir nada | No ✅ (la más usada hoy) |
+| **Asistida por hardware** (Intel VT-x, AMD-V) | La CPU trae un modo especial para VMs, sin traducir nada | No (la más usada hoy) |
 
 ### 2.2 Memoria
 
@@ -67,10 +67,10 @@ Hoy esa doble traducción la hace el hardware (Intel EPT, AMD NPT), así que es 
 | Técnica | Cómo funciona | Rendimiento |
 |---|---|---|
 | **Emulación completa** | QEMU imita una tarjeta de red real (por ejemplo e1000) | Bajo |
-| **Paravirtualizada (virtio)** | Driver especial en la VM que habla directo con el hipervisor | Bueno ✅ |
-| **Paso directo (PCI passthrough / SR-IOV)** | La VM usa una tarjeta física (o un trozo de ella) sin intermediarios | Casi nativo 🚀 |
+| **Paravirtualizada (virtio)** | Driver especial en la VM que habla directo con el hipervisor | Bueno |
+| **Paso directo (PCI passthrough / SR-IOV)** | La VM usa una tarjeta física (o un trozo de ella) sin intermediarios | Casi nativo |
 
-💡 **SR-IOV** te va a sonar en redes: es lo que usan las funciones de red virtualizadas (NFV, como un vRouter o un vFirewall) para alcanzar decenas de Gbps dentro de una VM.
+**SR-IOV** te va a sonar en redes: es lo que usan las funciones de red virtualizadas (NFV, como un vRouter o un vFirewall) para alcanzar decenas de Gbps dentro de una VM.
 
 ---
 
@@ -132,9 +132,9 @@ FusionCompute tiene dos piezas principales. Si vienes de VMware, la equivalencia
 
 ```mermaid
 flowchart TB
-    ADM["👤 Administrador<br/>(portal web)"] --> VRM
-    VRM["VRM<br/>Virtualization Resource Management<br/>🧠 el cerebro: gestiona todo"]
-    VRM --> CNA1["CNA 1<br/>Computing Node Agent<br/>💪 host con hipervisor"]
+    ADM["Administrador<br/>(portal web)"] --> VRM
+    VRM["VRM<br/>Virtualization Resource Management<br/>el cerebro: gestiona todo"]
+    VRM --> CNA1["CNA 1<br/>Computing Node Agent<br/>host con hipervisor"]
     VRM --> CNA2["CNA 2"]
     VRM --> CNA3["CNA 3"]
     CNA1 --- VMa["VMs"]
@@ -148,7 +148,7 @@ flowchart TB
 | **VRM** | vCenter | Controlador (nova, neutron…) | Gestiona hosts, VMs, red y almacenamiento |
 | Clúster | Clúster | Availability zone / aggregate | Grupo de hosts que comparten recursos |
 
-💡 Es el mismo patrón que **SDN**: un controlador central (VRM, como iMaster NCE) y muchos nodos que ejecutan (CNA, como los switches).
+Es el mismo patrón que **SDN**: un controlador central (VRM, como iMaster NCE) y muchos nodos que ejecutan (CNA, como los switches).
 
 ### 4.1 Funciones clave (salen en el examen)
 
@@ -176,11 +176,11 @@ $$
 | 4 | 75 % utilizable |
 | 8 | 87.5 % utilizable |
 
-🔎 Por eso los clústeres grandes son más eficientes: con 2 hosts desperdicias la mitad, con 8 solo un octavo. Es la misma lógica del diseño **N+1** en fuentes de poder o en tarjetas de línea.
+Por eso los clústeres grandes son más eficientes: con 2 hosts desperdicias la mitad, con 8 solo un octavo. Es la misma lógica del diseño **N+1** en fuentes de poder o en tarjetas de línea.
 
 ---
 
-## 6. Migración en vivo: aquí manda la red 🌐
+## 6. Migración en vivo: aquí manda la red
 
 Migrar una VM encendida significa copiar su RAM por la red **mientras sigue funcionando**. El método más común es la **pre-copia**:
 
@@ -194,7 +194,7 @@ sequenceDiagram
     O->>D: Ronda 3: aún menos páginas sucias
     Note over O,D: Cuando queda muy poco:
     O->>D: Pausa breve, copia lo último y el estado de CPU
-    D->>D: La VM continúa aquí ✅
+    D->>D: La VM continúa aquí
 ```
 
 Sea $M$ la RAM de la VM, $B$ el ancho de banda de la red de migración y $D$ la velocidad a la que la VM "ensucia" memoria. Cada ronda copia lo que se ensució durante la anterior, así que cada ronda es más corta por un factor:
@@ -209,7 +209,7 @@ $$
 T_{total} \approx \frac{M}{B}\left(1 + r + r^2 + \cdots\right) = \frac{M}{B} \cdot \frac{1}{1 - r}
 $$
 
-⚠️ **Solo converge si $D < B$.** Si la VM escribe en memoria más rápido de lo que la red puede copiar, la migración nunca termina. ¡Por eso la red de migración necesita buen ancho de banda!
+**Solo converge si $D < B$.** Si la VM escribe en memoria más rápido de lo que la red puede copiar, la migración nunca termina. ¡Por eso la red de migración necesita buen ancho de banda!
 
 **Ejemplo:** VM de 16 GB, red de 10 Gbps (≈ 1.25 GB/s), la VM ensucia 0.25 GB/s:
 
@@ -255,7 +255,7 @@ mindmap
 
 ---
 
-## 8. Ejercicios ✍️
+## 8. Ejercicios
 
 **1.** ¿FusionCompute es un hipervisor tipo 1 o tipo 2? ¿Y VirtualBox?
 
@@ -299,7 +299,7 @@ Con 1 Gbps: $D = 0.5 > B = 0.125$, así que $r > 1$ y **la migración no converg
 
 </details>
 
-**6. (Para pensar 🤔)** Una VM de vFirewall necesita 20 Gbps. ¿Qué técnica de virtualización de E/S elegirías y por qué?
+**6. (Para pensar)** Una VM de vFirewall necesita 20 Gbps. ¿Qué técnica de virtualización de E/S elegirías y por qué?
 
 <details><summary>Ver respuesta</summary>
 
@@ -309,10 +309,9 @@ SR-IOV (o PCI passthrough), porque da rendimiento casi nativo. A cambio, la migr
 
 ---
 
-## 9. Para practicar (opcional)
+## 9. Para practicar (opcional, sin instalar nada)
 
-- Si tienes Linux, revisa si tu CPU soporta virtualización: `grep -cE 'vmx|svm' /proc/cpuinfo` (un número mayor que 0 significa que sí).
-- Instala VirtualBox (tipo 2) y crea una VM pequeña de Linux: sentirás lo que es asignar vCPUs y RAM.
+- Abre un cuaderno nuevo en [Google Colab](https://colab.research.google.com/) y ejecuta `!nproc; grep -c processor /proc/cpuinfo; free -h`. Estás dentro de una VM en la nube de Google: cuenta sus vCPUs y su RAM, y aplica las fórmulas de este módulo.
 - [Huawei Enterprise Support](https://support.huawei.com/enterprise/en/): busca "FusionCompute" para ver los manuales de producto (en inglés).
 
-⏭️ **Próximo módulo:** Almacenamiento: bloque, archivo y objeto, RAID y cómo se conectan los discos a las VMs.
+**Siguiente:** el Bloque 3 (almacenamiento) ya se trabaja en formato misiones: [misiones/bloque-03-almacenamiento](../misiones/bloque-03-almacenamiento/README.md).

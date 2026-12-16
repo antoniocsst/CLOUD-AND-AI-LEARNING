@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Repaso cloud en 5 minutos</title>
+<meta name="claude:search" content="Página de repaso para el móvil con tarjetas de memoria y un quiz de opción múltiple sobre fundamentos de nube, virtualización y almacenamiento, al estilo del examen HCIA-Cloud Computing. Se elige un bloque, se voltean tarjetas o se responden preguntas con explicación. Diseño de franja verde oscuro con tarjetas grandes para el pulgar; parecido a una app de flashcards tipo Anki o Quizlet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0f1715);--ink:light-dark(#14201d,#e9efec);--mut:light-dark(#4d5c58,#a6b4af);--line:light-dark(#dbe3e0,#2a3833);--card:light-dark(#fff,#16221f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 16px 28px}
+.w{max-width:720px;margin:0 auto}
+h1{font:700 clamp(32px,8vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+header p{margin:0 0 18px;color:var(--lime)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid transparent;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--g);border-color:var(--lime)}
+.modes{margin-top:12px}
+.stage{margin-top:22px}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px;min-height:260px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card .k{font-size:13px;color:var(--mut);margin-bottom:10px}
+.card .f{font:700 clamp(22px,5.5vw,28px)/1.2 "Inter Tight",Inter,sans-serif}
+.card .b{font-size:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.flip{width:100%;text-align:start;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.acts{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ok{background:var(--lime);color:var(--g)}
+.no{background:transparent;color:#fff;border-color:var(--coral)}
+.opt{display:block;width:100%;text-align:start;margin-top:10px;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
+.opt.right{background:var(--lime);color:var(--g);border-color:var(--lime);font-weight:600}
+.opt.wrong{border-color:var(--coral);color:var(--coral)}
+.exp{margin-top:14px;font-size:15px;color:var(--mut)}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.cnt{font-size:13px;color:var(--lime);margin-top:6px}
+main{padding:28px 16px calc(env(safe-area-inset-bottom) + 40px)}
+h2{font:700 24px/1.15 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 24px}
+.stats div{border-top:3px solid var(--g);padding-top:8px}
+.stats b{display:block;font:700 30px/1.1 "Inter Tight",Inter,sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+:root[data-theme=dark] .stats div{border-color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stats div{border-color:var(--lime)}}
+ul{padding-left:20px}
+.big{font:700 clamp(40px,12vw,64px)/1 "Inter Tight",Inter,sans-serif;color:var(--g)}
+.card .big{color:inherit}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Repaso cloud en 5 minutos</h1>
+<p>Tarjetas y preguntas tipo HCIA-Cloud para el bus, la fila o antes de dormir.</p>
+<div class="row" id="decks" role="group" aria-label="Bloque"></div>
+<div class="row modes" id="modes" role="group" aria-label="Modo">
+<button class="chip" id="m-cards" aria-pressed="true">Tarjetas</button>
+<button class="chip" id="m-quiz" aria-pressed="false">Quiz tipo examen</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="bar"><i id="bar" style="width:0"></i></div>
+<div class="cnt" id="cnt"></div>
+</div></header>
+<main><div class="w">
+<h2>Tu avance en este teléfono</h2>
+<div class="stats">
+<div><b id="s-rep">0</b><span>repasos completos</span></div>
+<div><b id="s-pts">0</b><span>puntos para el tablero (máx. 10 por bloque)</span></div>
+<div><b id="s-best">-</b><span>mejor quiz del bloque elegido</span></div>
+</div>
+<p>Un repaso cuenta cuando terminas una ronda de tarjetas o un quiz. Cada uno vale 2 puntos en tu tablero de GitHub (PROGRESO.md), hasta 10 por bloque.</p>
+<p>El avance se guarda solo en este navegador. Si borras los datos de Safari, se reinicia.</p>
+</div></main>
+<script>
+{
+const D=[
+{id:"b1",n:"Bloque 1 · Nube",c:[
+["Las 5 características de la nube según NIST","Autoservicio bajo demanda, acceso amplio por red, pool de recursos, elasticidad rápida y servicio medido."],
+["IaaS: ¿qué gestionas tú?","Sistema operativo, runtime, aplicación y datos. El proveedor pone hardware, red, almacenamiento y virtualización."],
+["PaaS: ¿qué gestionas tú?","Solo la aplicación y los datos. Ejemplo: ModelArts para entrenar modelos sin montar servidores con GPU."],
+["SaaS: ejemplo de Huawei y de otros","WeLink; Gmail, Microsoft 365, Zoom. Tú solo usas el servicio."],
+["Fórmula de disponibilidad de un equipo","A = MTBF / (MTBF + MTTR)"],
+["99.9 % de disponibilidad, ¿cuánto puede caer al año?","8.76 horas. (1 - A) x 8760 h."],
+["99.99 % de disponibilidad, ¿cuánto puede caer al año?","Unos 52.6 minutos."],
+["Equipos en serie: ¿cómo se calcula?","Se multiplican: A = A1 x A2 x ... x An. El conjunto es peor que el peor equipo."],
+["Equipos en paralelo: ¿cómo se calcula?","A = 1 - (1 - A1)(1 - A2)...(1 - An). Solo cae si fallan todos."],
+["Nube híbrida","Mezcla de nube pública y privada conectadas por VPN o enlace dedicado."]],
+q:[
+["Un router tiene MTBF = 50 000 h y MTTR = 4 h. ¿Su disponibilidad aproximada?",["99.992 %","99.9 %","99.99 %","99.2 %"],"50 000 / 50 004 = 0.99992."],
+["Router 99.9 %, switch 99.9 % y servidor 99.5 % en serie. ¿Disponibilidad del conjunto?",["99.30 %","99.5 %","99.9 %","99.77 %"],"0.999 x 0.999 x 0.995 = 0.993. Peor que cualquier equipo solo."],
+["Dos enlaces de 99 % en paralelo (basta uno). ¿Disponibilidad?",["99.99 %","99 %","98.01 %","99.9 %"],"1 - (0.01 x 0.01) = 0.9999."],
+["¿Qué característica NIST permite crecer o decrecer en minutos?",["Elasticidad rápida","Pool de recursos","Servicio medido","Acceso amplio por red"],"Elasticidad: como agregar miembros a un LAG cuando sube el tráfico."],
+["ModelArts de Huawei Cloud es un ejemplo de:",["PaaS","IaaS","SaaS","On-premise"],"Te dan el entorno para entrenar modelos; tú pones el código y los datos."],
+["Un SLA de 99.99 % permite como máximo, al año:",["Unos 52.6 minutos de caída","8.76 horas de caída","Unos 5.3 minutos de caída","87.6 horas de caída"],"(1 - 0.9999) x 8760 h = 0.876 h."],
+["10 servidores al 15 % de uso y máximo 80 % por host. ¿Cuántos hosts necesitas?",["2","1","3","10"],"techo(10 x 0.15 / 0.80) = techo(1.875) = 2."]]},
+{id:"b2",n:"Bloque 2 · Cómputo",c:[
+["Hipervisor tipo 1 vs tipo 2","Tipo 1 va sobre el hardware (FusionCompute, ESXi, KVM). Tipo 2 va sobre un SO normal (VirtualBox)."],
+["¿En qué se basa FusionCompute?","En KVM. Es un hipervisor tipo 1."],
+["VRM y CNA en FusionCompute","VRM gestiona todo (como vCenter). CNA es el host que ejecuta las VMs (como ESXi)."],
+["CPUs lógicas de un host","sockets x núcleos por socket x hilos por núcleo."],
+["Ratio de vCPU para bases de datos, NFV o IA","1:1, sin sobresuscribir."],
+["¿Qué es el balloon de memoria?","Un driver dentro de la VM ocupa RAM que no usa para que el hipervisor se la preste a otra VM."],
+["¿Qué hace KSM?","Guarda una sola vez las páginas de memoria idénticas entre VMs."],
+["Capacidad utilizable con HA","(n - f) / n. Con 4 hosts y 1 caída: 75 %."],
+["¿Cuándo converge la migración en vivo?","Solo si la VM ensucia memoria más lento de lo que copia la red: D < B."],
+["Tiempo de migración en vivo (pre-copia)","T ≈ (M / B) / (1 - r), con r = D / B."],
+["SR-IOV","La VM usa un trozo de una tarjeta física sin intermediarios. Rendimiento casi nativo; complica la migración."],
+["DRS y DPM","DRS mueve VMs para equilibrar carga. DPM apaga hosts con poca carga para ahorrar energía."]],
+q:[
+["FusionCompute es un hipervisor:",["Tipo 1, basado en KVM","Tipo 2, sobre Windows","De contenedores","Solo de emulación"],"Va directo sobre el hardware, como el VRP en un router."],
+["En FusionCompute, ¿qué componente gestiona hosts, VMs, red y almacenamiento?",["VRM","CNA","BMC","VM invitada"],"VRM es el cerebro, como vCenter o un controlador SDN."],
+["2 sockets x 16 núcleos x 2 hilos. ¿Cuántas CPUs lógicas?",["64","32","16","128"],"2 x 16 x 2 = 64."],
+["Clúster de 4 hosts que debe tolerar la caída de 1. ¿Capacidad utilizable?",["75 %","50 %","25 %","100 %"],"(4 - 1) / 4."],
+["VM de 16 GB, red de 1.25 GB/s, ensucia 0.25 GB/s. ¿Tiempo aproximado de migración?",["16 s","12.8 s","64 s","No converge"],"12.8 / (1 - 0.2) = 16 s."],
+["Un vFirewall necesita 20 Gbps dentro de la VM. ¿Qué técnica de E/S?",["SR-IOV o PCI passthrough","Emulación completa e1000","Balloon","KSM"],"Da rendimiento casi nativo."],
+["Host de 512 GB, el hipervisor reserva 16 GB, VMs de 16 GB. ¿Cuántas VMs caben?",["31","32","30","16"],"piso((512 - 16) / 16) = 31."],
+["64 CPUs lógicas con ratio 3:1. ¿Cuántas VMs de 4 vCPUs?",["48","64","16","192"],"64 x 3 = 192 vCPUs; 192 / 4 = 48."]]},
+{id:"m31",n:"Misión 3.1 · Almacenamiento",c:[
+["Almacenamiento de bloque: protocolos y uso","SCSI, iSCSI, Fibre Channel, NVMe. Discos de VMs y bases de datos (SAN)."],
+["Almacenamiento de archivo: protocolos y uso","NFS y CIFS/SMB. Carpetas compartidas (NAS)."],
+["Almacenamiento de objeto: qué tiene cada objeto","Clave + datos + metadatos, en un bucket plano. Se accede por HTTP (API REST)."],
+["Huawei Cloud: EVS, SFS y OBS","EVS es bloque, SFS es archivo, OBS es objeto."],
+["Equivalentes en AWS","EBS (bloque), EFS (archivo), S3 (objeto)."],
+["¿Dónde vive el sistema de archivos?","SAN: en tu servidor. NAS: en el NAS. Objeto: no hay sistema de archivos, solo claves."],
+["Espacio que ocupa un archivo con bloques de 4 KiB","techo(tamaño / 4096) x 4096. Un archivo de 1 byte ocupa 4 KiB."],
+["¿Qué es el ETag de un objeto subido de una vez?","El MD5 de su contenido. Sirve para verificar integridad."],
+["¿Hay carpetas en un bucket?","No. Son prefijos de la clave, como csv/by_year/1763.csv, que la consola dibuja como carpetas."],
+["¿Se puede modificar un byte de un objeto en su sitio?","No. Se puede leer por rangos, pero para cambiarlo hay que volver a subirlo entero (PUT)."]],
+q:[
+["Un servidor ve un disco crudo remoto conectado por iSCSI. ¿Qué tipo de almacenamiento es?",["Bloque","Archivo","Objeto","Caché"],"iSCSI y FC transportan comandos de bloque: es una SAN."],
+["¿Qué par de protocolos usa típicamente un NAS?",["NFS y CIFS/SMB","iSCSI y FC","HTTP y HTTPS","SNMP y NETCONF"],"El NAS comparte archivos; el sistema de archivos vive en el NAS."],
+["Millones de capturas pcap que se escriben una vez y se leen por HTTP. ¿Servicio de Huawei Cloud?",["OBS","EVS","SFS","ECS"],"OBS es objetos. EVS es bloque, SFS archivo y ECS cómputo."],
+["Con bloques de 4 KiB, ¿cuánto ocupa un archivo de 5000 bytes?",["8 KiB","4 KiB","5000 bytes","16 KiB"],"techo(5000 / 4096) = 2 bloques = 8192 bytes."],
+["¿Cuál es FALSA sobre el almacenamiento de objetos?",["Los buckets tienen carpetas reales anidadas","Cada objeto tiene clave, datos y metadatos","Se accede con una API sobre HTTP","Escala a miles de millones de objetos"],"El espacio es plano: las carpetas son prefijos."],
+["¿Qué comando de Linux lista los dispositivos de bloque?",["lsblk","df -hT","stat","md5sum"],"df -hT muestra los sistemas de archivos montados encima."],
+["Descargas un objeto y su MD5 no coincide con el ETag. ¿Qué significa?",["La copia está corrupta o fue modificada","El bucket es privado","El objeto es de bloque","Es normal, nunca coinciden"],"En subidas simples, ETag = MD5 del contenido."],
+["Para cambiar un byte de un objeto en OBS o S3 hay que:",["Volver a subir el objeto completo","Escribir el byte con dd sobre el bucket","Editar el inodo del bucket","Montar el bucket como LUN"],"Los objetos no se modifican en su sitio."]]}
+];
+const $=i=>document.getElementById(i);
+const K="repaso-cloud-v1";
+let S={rep:{},best:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({rep:S.rep,best:S.best}))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={deck:"m31",mode:"cards"};
+let run=null;
+function stats(){
+ const tot=Object.values(S.rep).reduce((a,b)=>a+b,0);
+ $("s-rep").textContent=tot;
+ $("s-pts").textContent=Math.min(10,(S.rep[st.deck]||0)*2);
+ const b=S.best[st.deck];$("s-best").textContent=b==null?"-":b+" %";
+}
+function decks(){
+ $("decks").innerHTML=D.map(d=>`<button class="chip" data-d="${d.id}" aria-pressed="${d.id===st.deck}">${esc(d.n)}</button>`).join("");
+ $("m-cards").setAttribute("aria-pressed",st.mode==="cards");
+ $("m-quiz").setAttribute("aria-pressed",st.mode==="quiz");
+}
+function start(){
+ const d=D.find(x=>x.id===st.deck);
+ run=st.mode==="cards"?{q:mix(d.c.map((c,i)=>i)),done:0,again:0,open:false,total:d.c.length}
+ :{q:mix(d.q.map((c,i)=>i)),i:0,ok:0,fails:[],ans:null,order:null};
+ decks();stats();draw();
+}
+function prog(p,t){$("bar").style.width=Math.round(100*p/t)+"%";$("cnt").textContent=p+" de "+t}
+function finish(){S.rep[st.deck]=(S.rep[st.deck]||0)+1;save();stats()}
+function draw(){
+ const d=D.find(x=>x.id===st.deck),g=$("stage");
+ if(st.mode==="cards"){
+  if(!run.q.length){prog(run.total,run.total);
+   g.innerHTML=`<div class="card"><div class="k">Ronda terminada</div><div class="f">Repaso completo. Suma 2 puntos en tu tablero.</div><div class="b">Tarjetas que volviste a ver: ${run.again}</div></div><div class="acts"><button class="ok" id="again">Otra ronda</button><button class="no" id="toquiz">Pasar al quiz</button></div>`;return}
+  const c=d.c[run.q[0]];prog(run.done,run.total);
+  g.innerHTML=`<div class="card"><button class="flip" id="flip" aria-expanded="${run.open}"><div class="k">${run.open?"Respuesta":"Toca para ver la respuesta"}</div><div class="f">${esc(c[0])}</div>${run.open?`<div class="b">${esc(c[1])}</div>`:""}</button></div>`+(run.open?`<div class="acts"><button class="no" id="rep">Repasar</button><button class="ok" id="knew">La sabía</button></div>`:"");
+ }else{
+  if(run.i>=run.q.length){const p=Math.round(100*run.ok/run.q.length);prog(run.q.length,run.q.length);
+   g.innerHTML=`<div class="card"><div class="k">Resultado</div><div class="big">${p} %</div><div class="b">${run.ok} de ${run.q.length} correctas. ${p>=80?"Aprobado: nivel de examen.":"La meta es 80 %. Repasa las tarjetas y vuelve a intentarlo."}${run.fails.length?"<ul>"+run.fails.map(f=>`<li>${esc(f)}</li>`).join("")+"</ul>":""}</div></div><div class="acts"><button class="ok" id="again">Otro intento</button><button class="no" id="tocards">Ver tarjetas</button></div>`;return}
+  const q=d.q[run.q[run.i]];if(!run.order)run.order=mix([0,1,2,3]);prog(run.i,run.q.length);
+  g.innerHTML=`<div class="card"><div class="k">Pregunta ${run.i+1}</div><div class="f">${esc(q[0])}</div>${run.order.map(o=>{let cl="opt";if(run.ans!=null){if(o===0)cl+=" right";else if(o===run.ans)cl+=" wrong"}return`<button class="${cl}" data-o="${o}" ${run.ans!=null?"disabled":""}>${esc(q[1][o])}</button>`}).join("")}${run.ans!=null?`<div class="exp">${run.ans===0?"Correcto. ":"No. "}${esc(q[2])}</div>`:""}</div>`+(run.ans!=null?`<div class="acts"><span></span><button class="ok" id="next">Siguiente</button></div>`:"");
+ }
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.d){st.deck=t.dataset.d;start();return}
+ if(t.id==="m-cards"||t.id==="tocards"){st.mode="cards";start();return}
+ if(t.id==="m-quiz"||t.id==="toquiz"){st.mode="quiz";start();return}
+ if(t.id==="again"){start();return}
+ if(t.id==="flip"){run.open=!run.open;draw();return}
+ if(t.id==="knew"||t.id==="rep"){const x=run.q.shift();if(t.id==="rep"&&run.again<20){run.q.push(x);run.again++}else run.done++;run.open=false;if(!run.q.length)finish();draw();return}
+ if(t.dataset.o!=null&&run.ans==null){const d=D.find(x=>x.id===st.deck),q=d.q[run.q[run.i]];run.ans=+t.dataset.o;if(run.ans===0)run.ok++;else run.fails.push(q[0]+" Respuesta: "+q[1][0]);draw();return}
+ if(t.id==="next"){run.i++;run.ans=null;run.order=null;if(run.i>=run.q.length){const p=Math.round(100*run.ok/run.q.length);S.best[st.deck]=Math.max(S.best[st.deck]||0,p);finish()}draw();return}
+});
+const boot=data=>{if(data&&data.st){st=data.st;run=data.run;decks();stats();draw()}else start()};
+window.claude?.hot?.snapshot(()=>({st,run}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
