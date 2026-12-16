@@ -1,7 +1,7 @@
 # Módulo 1 · La nube explicada para alguien de redes
 
-⏱️ **Tiempo estimado:** 2 sesiones de ~1 hora
-🎯 **Al terminar sabrás:** qué es la nube, qué es la virtualización, los modelos IaaS / PaaS / SaaS, y cómo calcular la disponibilidad de un servicio (una pregunta clásica del HCIA y del día a día en redes).
+**Tiempo estimado:** 2 sesiones de ~1 hora
+**Al terminar sabrás:** qué es la nube, qué es la virtualización, los modelos IaaS / PaaS / SaaS, y cómo calcular la disponibilidad de un servicio (una pregunta clásica del HCIA y del día a día en redes).
 
 ---
 
@@ -33,7 +33,7 @@ Quien hace esa magia es el **hipervisor** (en Huawei: **FusionCompute**, basado 
 
 ```mermaid
 flowchart TB
-    subgraph Fisico["🖥️ Servidor físico"]
+    subgraph Fisico["Servidor físico"]
         HW["Hardware: CPU · RAM · Disco · NIC"]
         HV["Hipervisor (FusionCompute / KVM / ESXi)"]
         VM1["VM 1<br/>Linux + Web"]
@@ -46,7 +46,7 @@ flowchart TB
     end
 ```
 
-💡 **Tú ya conoces esta idea.** Una VRF o una VLAN es "virtualización de red": un solo equipo físico se comporta como varios routers o switches aislados. El hipervisor hace lo mismo con servidores.
+**Tú ya conoces esta idea.** Una VRF o una VLAN es "virtualización de red": un solo equipo físico se comporta como varios routers o switches aislados. El hipervisor hace lo mismo con servidores.
 
 ### ¿Por qué ahorra dinero? Una ecuación sencilla
 
@@ -66,7 +66,7 @@ $$
 N_{hosts} = \left\lceil \frac{10 \times 0.15}{0.80} \right\rceil = \lceil 1.875 \rceil = 2
 $$
 
-👉 De **10 servidores** pasamos a **2**. Menos energía, menos espacio en rack, menos puertos de switch.
+De **10 servidores** pasamos a **2**. Menos energía, menos espacio en rack, menos puertos de switch.
 
 > Simplificación: asumimos servidores iguales y que el uso se suma tal cual. En la vida real también se mira RAM, disco y picos de tráfico, pero la idea es la misma.
 
@@ -74,22 +74,22 @@ $$
 
 ## 3. Los modelos de servicio: IaaS, PaaS y SaaS
 
-La diferencia es **cuánto gestionas tú y cuánto gestiona el proveedor**. La analogía de la pizza 🍕 funciona muy bien:
+La diferencia es **cuánto gestionas tú y cuánto gestiona el proveedor**. La analogía de la pizza funciona muy bien:
 
 ```mermaid
 flowchart LR
-    A["🏠 On-premise<br/>Haces la pizza en casa:<br/>todo es tuyo"] --> B["🧱 IaaS<br/>Compras la masa lista:<br/>tú pones el resto"]
-    B --> C["🛠️ PaaS<br/>Pizza para hornear:<br/>solo la horneas"]
-    C --> D["📦 SaaS<br/>Pizza a domicilio:<br/>solo comes"]
+    A["On-premise<br/>Haces la pizza en casa:<br/>todo es tuyo"] --> B["IaaS<br/>Compras la masa lista:<br/>tú pones el resto"]
+    B --> C["PaaS<br/>Pizza para hornear:<br/>solo la horneas"]
+    C --> D["SaaS<br/>Pizza a domicilio:<br/>solo comes"]
 ```
 
 | Capa | On-premise | IaaS | PaaS | SaaS |
 |---|:-:|:-:|:-:|:-:|
-| Aplicación y datos | 👤 Tú | 👤 Tú | 👤 Tú | ☁️ Proveedor |
-| Runtime / middleware | 👤 Tú | 👤 Tú | ☁️ Proveedor | ☁️ Proveedor |
-| Sistema operativo | 👤 Tú | 👤 Tú | ☁️ Proveedor | ☁️ Proveedor |
-| Virtualización | 👤 Tú | ☁️ Proveedor | ☁️ Proveedor | ☁️ Proveedor |
-| Servidores, almacenamiento, **red** | 👤 Tú | ☁️ Proveedor | ☁️ Proveedor | ☁️ Proveedor |
+| Aplicación y datos | Tú | Tú | Tú | Proveedor |
+| Runtime / middleware | Tú | Tú | Proveedor | Proveedor |
+| Sistema operativo | Tú | Tú | Proveedor | Proveedor |
+| Virtualización | Tú | Proveedor | Proveedor | Proveedor |
+| Servidores, almacenamiento, **red** | Tú | Proveedor | Proveedor | Proveedor |
 
 **Ejemplos (Huawei y otros):**
 
@@ -99,7 +99,7 @@ flowchart LR
 | PaaS | ModelArts (entrenar modelos de IA), CCE (Kubernetes) | AWS SageMaker, Azure ML, Google Vertex AI |
 | SaaS | WeLink | Gmail, Microsoft 365, Zoom |
 
-📌 Para tu objetivo de **IA aplicada a redes**, el más útil será **PaaS** (ModelArts o similares): te dan el entorno para entrenar modelos sin montar servidores con GPU.
+Para tu objetivo de **IA aplicada a redes**, el más útil será **PaaS** (ModelArts o similares): te dan el entorno para entrenar modelos sin montar servidores con GPU.
 
 ### Modelos de despliegue
 
@@ -149,7 +149,7 @@ Si el tráfico **debe pasar por todos** los equipos (sin redundancia), todos tie
 
 ```mermaid
 flowchart LR
-    U["👤 Usuario"] --> R["Router<br/>99.9 %"] --> S["Switch<br/>99.9 %"] --> SV["Servidor<br/>99.5 %"]
+    U["Usuario"] --> R["Router<br/>99.9 %"] --> S["Switch<br/>99.9 %"] --> SV["Servidor<br/>99.5 %"]
 ```
 
 $$
@@ -160,7 +160,7 @@ $$
 A_{serie} = 0.999 \times 0.999 \times 0.995 \approx 0.9930 = 99.30\,\%
 $$
 
-😮 ¡El conjunto es **peor** que cualquier equipo por separado! Son unas **61 horas** de caída al año.
+¡El conjunto es **peor** que cualquier equipo por separado! Son unas **61 horas** de caída al año.
 
 ### 4.4 Equipos en paralelo: el poder de la redundancia
 
@@ -182,7 +182,7 @@ $$
 A_{paralelo} = 1 - (1 - 0.99)(1 - 0.99) = 1 - 0.0001 = 0.9999 = 99.99\,\%
 $$
 
-🚀 Dos enlaces "malos" de 99 % juntos dan **99.99 %**: de 3.6 días de caída a menos de 1 hora al año.
+Dos enlaces "malos" de 99 % juntos dan **99.99 %**: de 3.6 días de caída a menos de 1 hora al año.
 
 > **Idea clave para la nube:** los proveedores logran SLAs altos no con equipos perfectos, sino con **redundancia** (zonas de disponibilidad, réplicas de datos, balanceadores). Es exactamente lo que ya haces al diseñar redes.
 
@@ -217,7 +217,7 @@ mindmap
 
 ---
 
-## 6. Ejercicios ✍️
+## 6. Ejercicios
 
 Intenta resolverlos antes de abrir las respuestas.
 
@@ -253,7 +253,7 @@ $\lceil (20 \times 0.10) / 0.70 \rceil = \lceil 2.86 \rceil = 3$ hosts.
 
 </details>
 
-**5. (Para pensar 🤔)** En tu red actual, busca un punto donde el tráfico pase por equipos **en serie** sin redundancia. Calcula su disponibilidad aproximada y piensa qué pasaría si duplicaras el equipo más débil.
+**5. (Para pensar)** En tu red actual, busca un punto donde el tráfico pase por equipos **en serie** sin redundancia. Calcula su disponibilidad aproximada y piensa qué pasaría si duplicaras el equipo más débil.
 
 ---
 
@@ -262,4 +262,4 @@ $\lceil (20 \times 0.10) / 0.70 \rceil = \lceil 2.86 \rceil = 3$ hosts.
 - [Huawei Talent – catálogo de certificaciones](https://e.huawei.com/en/talent/cert/) (busca HCIA-Cloud Computing).
 - [Definición de cloud computing del NIST (SP 800-145)](https://csrc.nist.gov/publications/detail/sp/800-145/final), solo 3 páginas.
 
-⏭️ **Próximo módulo:** [Virtualización de cómputo a fondo](modulo-02-virtualizacion-computo.md): tipos de hipervisor, cómo se reparte la CPU y la RAM entre VMs, y una primera mirada a FusionCompute.
+**Próximo módulo:** [Virtualización de cómputo a fondo](modulo-02-virtualizacion-computo.md): tipos de hipervisor, cómo se reparte la CPU y la RAM entre VMs, y una primera mirada a FusionCompute.
