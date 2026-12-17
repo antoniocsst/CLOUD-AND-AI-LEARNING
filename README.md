@@ -81,15 +81,15 @@ flowchart LR
 
 | Bloque | Tema | Formato | Estado |
 |---|---|---|---|
-| 1 | La nube explicada para alguien de redes | [Lectura](fase-1-cloud/modulo-01-fundamentos-cloud.md) | Cumplido |
-| 2 | Virtualización de cómputo (hipervisores, VMs, FusionCompute) | [Lectura](fase-1-cloud/modulo-02-virtualizacion-computo.md) | Cumplido |
-| 3 | Almacenamiento (bloque, archivo, objeto; RAID; SAN/NAS) | [Misiones](misiones/bloque-03-almacenamiento/README.md) | **En curso** |
+| 1 | La nube explicada para alguien de redes | Misiones 1.1 a 1.3 y reto en la página ([lectura de apoyo](fase-1-cloud/modulo-01-fundamentos-cloud.md)) | **En curso** |
+| 2 | Virtualización de cómputo (hipervisores, VMs, FusionCompute) | Misiones 2.1 a 2.3 y reto en la página ([lectura de apoyo](fase-1-cloud/modulo-02-virtualizacion-computo.md)) | Bloqueado |
+| 3 | Almacenamiento (bloque, archivo, objeto; RAID; SAN/NAS) | Misión 3.1 en la página; 3.2 a 3.4 en preparación | Bloqueado |
 | 4 | Redes virtuales (vSwitch, VLAN/VXLAN, SDN) | Misiones | Bloqueado |
 | 5 | Servicios de Huawei Cloud (ECS, VPC, OBS, EVS) | Misiones con consola real | Bloqueado |
 | 6 | Contenedores y Kubernetes en un vistazo | Misiones | Bloqueado |
 | 7 | Simulacro HCIA-Cloud Computing | Examen de práctica | Bloqueado |
 
-Los bloques 1 y 2 se hicieron como lecturas y siguen sirviendo de consulta.
+El juego empieza en 0 puntos desde el bloque 1. Las lecturas de los módulos 1 y 2 quedan como material de consulta.
 
 ### Lo que viene después (se detalla al llegar)
 
