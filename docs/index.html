@@ -97,6 +97,9 @@ footer{padding:40px 0 calc(env(safe-area-inset-bottom) + 40px);color:var(--mut);
 @media(max-width:600px){.map li{grid-template-columns:44px minmax(0,1fr)}.map .tag{grid-column:2;justify-self:start}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 
+.out{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0}.out pre{margin:0;white-space:pre-wrap}.out img{max-width:100%;background:#fff;border-radius:8px;margin-top:8px}
+.sample pre{white-space:pre;overflow-x:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 0}
+.row button.dark{margin-top:4px}
 .toast button{margin-left:6px;min-height:36px;padding:6px 12px}
 .type p{margin:6px 0 0;font-size:15px}
 </style>
@@ -161,7 +164,12 @@ function mapa(){
  <h2>Cómo se ganan puntos</h2><table><tr><td>Misión cumplida</td><td>10</td></tr><tr><td>Checkpoint perfecto al primer intento</td><td>+5</td></tr><tr><td>Reto de bloque con 80 % o más</td><td>30</td></tr><tr><td>Ronda de repaso terminada</td><td>+2 (máx. 10 por tema)</td></tr></table>
  <h2>Rangos</h2><table>${RANKS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></main>`;
 }
-const codeBox=(c,id)=>`<div class="code"><pre><code>${esc(c)}</code></pre><button data-copy="${id}">Copiar</button></div>`;
+const OUT={};
+const isPy=(c,net)=>!net&&!/^\s*!/m.test(c);
+function codeBox(m,i,k){const s=m.steps[i],c={a:s.code,b:s.code2,c:s.code3,d:s.code4}[k],out={a:s.out,b:s.out2}[k],net=k==="a"&&s.net,id=m.id+"|"+i+"|"+k,o=OUT[id];
+ return `<div class="code"><pre><code>${esc(c)}</code></pre><button data-copy="${id}">Copiar</button></div>`+
+ (isPy(c,net)?`<div class="row"><button class="dark" data-run="${id}">Ejecutar aquí</button></div>${o?`<div class="out" aria-live="polite"><pre>${esc(o.t)}</pre>${(o.img||[]).map(u=>`<img alt="Gráfica generada por el código" src="data:image/png;base64,${u}">`).join("")}</div>`:""}`:"")+
+ (out?`<details class="sample"><summary>${net?"Esta celda necesita internet desde Colab. Ver salida real de ejemplo":"¿Sin Colab? Ver salida real de ejemplo"}</summary><pre>${esc(out)}</pre></details>`:"");}
 const ORD={};
 const ordFor=k=>ORD[k]||(ORD[k]=mix([0,1,2,3]));
 function quizHtml(m){const a=qa(m.id);return m.quiz.map((x,i)=>{const v=a[i];return `<div class="q"><h3>${i+1}. ${esc(x[0])}</h3>${ordFor(m.id+i).map(o=>{let c="opt";if(v!=null){if(o===0)c+=" right";else if(o===v)c+=" wrong"}return `<button class="${c}" data-m="${m.id}" data-q="${i}" data-o="${o}" ${v!=null?"disabled":""}>${esc(x[1][o])}</button>`}).join("")}${v!=null?`<div class="exp">${v===0?"Correcto. ":"No. "}${esc(x[2])}</div>`:""}</div>`}).join("")}
@@ -178,7 +186,7 @@ function mision(m){
  return `<section class="hero"><div class="w"><p><a href="#mapa">Volver al mapa</a></p><h1>${label(m)} · ${esc(m.t)}</h1><p><b>El encargo.</b> ${m.enc}</p><p>${m.min} · ${esc(m.donde)} · 10 puntos, +5 con checkpoint perfecto</p></div></section>
  <main class="w"><h2>Briefing: la idea clave</h2>${m.brief}
  <h2>Pasos (${stepsDone(m)} de ${m.steps.length})</h2>
- ${m.steps.map((s,i)=>{const k=m.id+"-"+i;return `<div class="step ${S.steps[k]?"ok":""}"><div class="sh"><h3>Paso ${i+1}. ${esc(s.t)}</h3><span class="min">${s.m} min</span></div>${s.h||""}${s.code?codeBox(s.code,m.id+"|"+i+"|a"):""}${s.after||""}${s.code2?codeBox(s.code2,m.id+"|"+i+"|b"):""}${s.after2||""}${s.sort?sortHtml(m,i,s.sort):""}<label class="check"><input type="checkbox" data-step="${k}" ${S.steps[k]?"checked":""}> Paso hecho</label></div>`}).join("")}
+ ${m.steps.map((s,i)=>{const k=m.id+"-"+i;return `<div class="step ${S.steps[k]?"ok":""}"><div class="sh"><h3>Paso ${i+1}. ${esc(s.t)}</h3><span class="min">${s.m} min</span></div>${s.h||""}${s.code?codeBox(m,i,"a"):""}${s.after||""}${s.code2?codeBox(m,i,"b"):""}${s.after2||""}${s.code3?codeBox(m,i,"c"):""}${s.reset?`<div class="row"><button class="ghost" data-pyreset="1">Reiniciar Python</button></div>`:""}${s.code4?codeBox(m,i,"d"):""}${s.sort?sortHtml(m,i,s.sort):""}<label class="check"><input type="checkbox" data-step="${k}" ${S.steps[k]?"checked":""}> Paso hecho</label></div>`}).join("")}
  <h2>Checkpoint tipo HCIA</h2><p>Si aciertas todas al primer intento, ganas +5.</p>${quizHtml(m)}
  <h2>Para cerrar</h2><details><summary>Ver la respuesta al encargo</summary>${m.prop}</details>
  <div class="done-box">${end}</div></main>`;
@@ -205,13 +213,33 @@ function route(){
  document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===nav?"page":"false"));
 }
 function rerender(){const y=scrollY;route();scrollTo(0,y)}
+
+let PY=null,PYL=null;
+const PYV="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+function loadPy(){if(PY)return Promise.resolve(PY);if(PYL)return PYL;
+ PYL=new Promise((ok,ko)=>{const go=()=>loadPyodide({indexURL:PYV}).then(p=>{PY=p;PYL=null;ok(p)},e=>{PYL=null;ko(e)});
+  if(window.loadPyodide)return go();const sc=document.createElement("script");sc.src=PYV+"pyodide.js";sc.onload=go;sc.onerror=()=>{PYL=null;ko(new Error("No se pudo descargar Python. Revisa tu conexión o si tu red bloquea cdn.jsdelivr.net."))};document.head.appendChild(sc)});
+ return PYL}
+async function runPy(id,btn){const[mid,i,k]=id.split("|"),s=MISIONES.find(x=>x.id===mid).steps[+i],code={a:s.code,b:s.code2,c:s.code3,d:s.code4}[k];
+ btn.disabled=true;btn.textContent=PY?"Ejecutando...":"Cargando Python (solo la primera vez)...";
+ let t="";const img=[];
+ try{const p=await loadPy();btn.textContent="Ejecutando...";
+  p.setStdout({batched:x=>t+=x+"\n"});p.setStderr({batched:x=>t+=x+"\n"});
+  if(/matplotlib/.test(code)){await p.loadPackage("matplotlib");p.runPython("import matplotlib\nmatplotlib.use('AGG')\nimport matplotlib.pyplot as _plt, io as _io, base64 as _b64\n_imgs=[]\ndef _show(*a, **k):\n    _buf=_io.BytesIO(); _plt.savefig(_buf, format='png', dpi=110, bbox_inches='tight'); _plt.close('all'); _imgs.append(_b64.b64encode(_buf.getvalue()).decode())\n_plt.show=_show")}
+  await p.runPythonAsync(code);
+  if(/matplotlib/.test(code)){const l=p.globals.get("_imgs");img.push(...l.toJs());p.runPython("_imgs.clear()")}
+  if(!t.trim()&&!img.length)t="(Se ejecutó sin imprimir nada.)";
+ }catch(e){const m=String(e.message||e).trim().split("\n");t+=(t?"\n":"")+"Error: "+m[m.length-1]+(/NameError/.test(e.message||"")?"\nPista: ejecuta antes las celdas anteriores de esta misión.":"")}
+ OUT[id]={t:t.replace(/\n$/,""),img};rerender()}
 const repDone=()=>{S.rep[rp.deck]=(S.rep[rp.deck]||0)+1;save();toast("Repaso terminado: +2 puntos")};
 document.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t)return;
  if(t.id==="reset"){$("confirm").style.display="block";return}
  if(t.id==="reset-no"){$("confirm").style.display="none";return}
  if(t.id==="reset-yes"){S=blank();save();$("confirm").style.display="none";location.hash="mapa";route();toast("Avance borrado");return}
- if(t.dataset.copy){const[mid,i,k]=t.dataset.copy.split("|");const m=MISIONES.find(x=>x.id===mid);const s=m.steps[+i];const txt=k==="a"?s.code:s.code2;
+ if(t.dataset.run){runPy(t.dataset.run,t);return}
+ if(t.dataset.pyreset){if(PY){PY=null;}Object.keys(OUT).forEach(k=>delete OUT[k]);toast("Python reiniciado: memoria y archivos borrados");rerender();return}
+ if(t.dataset.copy){const[mid,i,k]=t.dataset.copy.split("|");const m=MISIONES.find(x=>x.id===mid);const s=m.steps[+i];const txt={a:s.code,b:s.code2,c:s.code3,d:s.code4}[k];
   navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copiado";setTimeout(()=>t.textContent="Copiar",1500)},()=>toast("No se pudo copiar: selecciona el texto a mano"));return}
  if(t.dataset.q!=null){const a=qa(t.dataset.m),i=+t.dataset.q;if(a[i]==null){a[i]=+t.dataset.o;save();rerender()}return}
  if(t.dataset.sort){const st=S.sort[t.dataset.sort]||(S.sort[t.dataset.sort]={});if(st[t.dataset.j]==null){st[t.dataset.j]=+t.dataset.v;save();rerender()}return}
