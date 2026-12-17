@@ -1,14 +1,10 @@
 # Cloud + IA para redes Datacom
 
-Ruta de estudio para aprender Cloud, Machine Learning e IA y aplicarlos a proyectos de redes datacom, en equipos **Huawei** y de **cualquier otro fabricante** (Cisco, Juniper, Nokia...).
+## Juega aquí: https://antoniocsst.github.io/CLOUD-AND-AI-LEARNING/
 
-Aquí no se estudia leyendo capítulos largos: **se aprende construyendo**. Cada tema se convierte en **misiones** cortas donde montas algo, lo pruebas y a veces lo rompes a propósito para ver qué pasa.
+Todo el plan está en **una sola página web**: el mapa, la misión actual paso a paso (con botón para copiar cada código), las preguntas tipo examen, las tarjetas de repaso y tus puntos. Funciona en la PC y en el iPhone, sin instalar nada. El código de la página está en [docs/index.html](docs/index.html).
 
-> Regla de oro: **una misión por sesión**. Si una semana no se puede, no pasa nada: se retoma donde quedó.
-
-**Tu tablero:** [PROGRESO.md](PROGRESO.md) (puntos, rango y misiones cumplidas).  
-**Repaso en el iPhone:** [Repaso cloud en 5 minutos](https://claude.ai/artifact/Pw1vCTBqdSvGctTXGXvc7v) (fuente en [repaso/index.html](repaso/index.html)).  
-**Misión actual:** [Misión 3.1 · Tres formas de guardar un byte](misiones/bloque-03-almacenamiento/mision-3-1-tres-formas-de-guardar.md)
+El resto de este README es la referencia del plan.
 
 ---
 

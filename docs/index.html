@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misiones Cloud</title>
+<meta name="claude:search" content="Juego de estudio en una sola página para aprender nube e IA aplicadas a redes, rumbo a la certificación HCIA-Cloud Computing. Se avanza por un mapa de bloques, se cumplen misiones paso a paso en Google Colab, se responden preguntas tipo examen y se repasa con tarjetas, sumando puntos y subiendo de rango. Franja verde oscuro con acentos lima, pensado para PC y móvil; parecido a un tablero de logros o a Duolingo para la nube.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--g2:#0b5a4d;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0f1715);--soft:light-dark(#f1f6f4,#16221f);--ink:light-dark(#14201d,#e9efec);--mut:light-dark(#4d5c58,#a6b4af);--line:light-dark(#d6e0dc,#2a3833);--acc:light-dark(#00463c,#e6f5c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+a{color:var(--acc)}
+.w{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:700 20px/1.1 "Inter Tight",Inter,sans-serif;color:#fff;text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:rgba(255,255,255,.14)}
+.rank{padding:18px 0 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:end}
+.pts{font:700 clamp(44px,10vw,64px)/1 "Inter Tight",Inter,sans-serif;color:var(--lime);grid-row:span 2}
+.rname{font:700 20px/1.2 "Inter Tight",Inter,sans-serif}
+.meter{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--lime);transition:width .4s}
+.next{grid-column:2;font-size:14px;color:var(--lime)}
+h1{font:700 clamp(32px,7vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+h2{font:700 clamp(22px,4.5vw,28px)/1.15 "Inter Tight",Inter,sans-serif;margin:36px 0 12px}
+h3{font:700 19px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.hero{background:var(--g);color:#fff;padding:8px 0 34px}
+.hero p{color:var(--lime);max-width:62ch}
+.hero a{color:#fff}
+button,.btn{font:600 16px/1.2 Inter,sans-serif;min-height:44px;padding:11px 18px;border-radius:12px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:8px}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.go{background:var(--lime);color:var(--g)}
+.ghost{background:transparent;color:inherit;border-color:currentColor}
+.dark{background:var(--g);color:#fff}
+:root[data-theme=dark] .dark{background:var(--lime);color:var(--g)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dark{background:var(--lime);color:var(--g)}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.how div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}
+.how b{display:block;font:700 28px/1 "Inter Tight",Inter,sans-serif;color:var(--lime);margin-bottom:6px}
+.big{background:var(--lime);color:var(--g);border-radius:18px;padding:22px;margin-top:22px;display:grid;gap:10px}
+.big h3{font-size:clamp(22px,5vw,30px)}
+.big p{color:var(--g);margin:0}
+.big .btn.dark{background:var(--g);color:#fff}
+.map{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.map li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 16px "Inter Tight",Inter,sans-serif;border:2px solid var(--line);color:var(--mut)}
+.map li.done .dot{background:var(--g);border-color:var(--g);color:#fff}
+.map li.now{border-color:var(--g);border-width:2px}
+.map li.now .dot{background:var(--lime);border-color:var(--g);color:var(--g)}
+.map li.lock{opacity:.6}
+.map small{display:block;color:var(--mut)}
+.tag{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.type{background:var(--soft);border-radius:14px;padding:16px}
+.type h3{color:var(--acc)}
+.type dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:15px}
+.type dt{color:var(--mut)}.type dd{margin:0}
+.step{border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.step.ok{border-color:var(--g);background:var(--soft)}
+.sh{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.min{font-size:13px;color:var(--mut)}
+.code{position:relative;margin:12px 0}
+.code pre{background:#0f1f1b;color:#e6f5c8;border-radius:12px;padding:46px 14px 14px;margin:0}
+.code button{position:absolute;top:6px;right:6px;min-height:36px;padding:6px 12px;font-size:14px;background:#24413a;color:#fff}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;min-height:44px;cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--g)}
+.tip{border-left:4px solid var(--g);padding:6px 0 6px 14px;margin:12px 0;color:var(--mut)}
+:root[data-theme=dark] .tip{border-color:var(--lime)}
+.q{border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.opt{display:block;width:100%;text-align:start;margin-top:8px;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
+.opt.right{background:var(--lime);color:var(--g);border-color:var(--lime);font-weight:600}
+.opt.wrong{border-color:var(--coral);color:var(--coral)}
+.exp{margin-top:10px;font-size:15px;color:var(--mut)}
+details{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.done-box{background:var(--g);color:#fff;border-radius:18px;padding:22px;margin:28px 0}
+.done-box p{color:var(--lime)}
+.card{background:var(--soft);border-radius:18px;padding:22px;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+.card .f{font:700 clamp(21px,5vw,26px)/1.25 "Inter Tight",Inter,sans-serif}
+.card .b{font-size:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.flip{width:100%;text-align:start;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.no{background:transparent;color:var(--coral);border-color:var(--coral)}
+.prog{font-size:14px;color:var(--mut);margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}
+footer{padding:40px 0 calc(env(safe-area-inset-bottom) + 40px);color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--lime);color:var(--g);font-weight:600;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;max-width:90vw}
+@media(max-width:600px){.map li{grid-template-columns:44px minmax(0,1fr)}.map .tag{grid-column:2;justify-self:start}}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<div class="top"><a class="brand" href="#mapa">Misiones Cloud</a>
+<nav aria-label="Secciones"><a href="#mapa">Mapa</a><a href="#mision-3-1">Misión actual</a><a href="#repaso">Repaso</a></nav></div>
+<div class="rank" aria-live="polite"><div class="pts" id="pts">80</div><div class="rname" id="rname">Operador de nube</div><div class="meter"><i id="meter"></i></div><div class="next" id="next"></div></div>
+</div></header>
+<div id="view"></div>
+<footer><div class="w">Tu avance se guarda en este navegador (PC o iPhone por separado). Meta: HCIA-Cloud Computing (H13-511), luego HCIA-AI. <a href="https://github.com/antoniocsst/CLOUD-AND-AI-LEARNING">Repositorio en GitHub</a>.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const GH="https://github.com/antoniocsst/CLOUD-AND-AI-LEARNING/blob/main/";
+const RANKS=[[0,"Becario de NOC"],[60,"Operador de nube"],[150,"Técnico cloud"],[250,"Ingeniero cloud junior"],[400,"Ingeniero cloud, listo para el simulacro HCIA"],[600,"Ingeniero cloud + IA"]];
+const BLOCKS=[
+{n:1,t:"La nube para alguien de redes",d:"IaaS, PaaS, SaaS y disponibilidad",st:"done",link:GH+"fase-1-cloud/modulo-01-fundamentos-cloud.md"},
+{n:2,t:"Virtualización de cómputo",d:"Hipervisores, FusionCompute, HA y migración",st:"done",link:GH+"fase-1-cloud/modulo-02-virtualizacion-computo.md"},
+{n:3,t:"Almacenamiento",d:"Bloque, archivo, objeto, RAID, SAN y NAS",st:"now",link:"#mision-3-1"},
+{n:4,t:"Redes virtuales",d:"vSwitch, VLAN, VXLAN y SDN",st:"lock"},
+{n:5,t:"Servicios de Huawei Cloud",d:"ECS, VPC, OBS y EVS en la consola",st:"lock"},
+{n:6,t:"Contenedores y Kubernetes",d:"Un vistazo práctico",st:"lock"},
+{n:7,t:"Simulacro HCIA-Cloud",d:"Examen de práctica cronometrado",st:"lock"}];
+const MISSIONS3=[
+{id:"3-1",t:"Tres formas de guardar un byte",open:true},
+{id:"3-2",t:"Rompe un disco y sobrevive (RAID)"},
+{id:"3-3",t:"El viaje del disco hasta la VM"},
+{id:"3-4",t:"Almacenamiento de nube de verdad"},
+{id:"reto",t:"Reto final: el almacenamiento del NOC"}];
+const BASE="https://noaa-ghcn-pds.s3.amazonaws.com/";
+const STEPS=[
+{t:"Abre tu laboratorio",m:5,h:`<p>Tu laboratorio es <b>Google Colab</b>: una computadora Linux en la nube de Google que se usa desde el navegador. No instalas nada.</p><ol><li>Pulsa el botón y entra con tu cuenta de Google.</li><li>Elige <b>Nuevo cuaderno</b>.</li><li>Verás una caja gris (una <i>celda</i>). Ahí pegarás cada código de esta misión y lo ejecutarás con el botón de reproducir o con <code>Ctrl + Enter</code>.</li></ol><p><a class="btn dark" href="https://colab.research.google.com/#create=true" target="_blank" rel="noopener">Abrir Google Colab</a></p><p class="tip">Las líneas que empiezan con <code>!</code> son comandos de Linux. Las que no, son Python.</p>`},
+{t:"Mira los discos de tu VM",m:10,code:"!lsblk\n!df -hT",h:`<p>Copia, pega en una celda y ejecuta:</p>`,after:`<p>Colab te prestó una VM. Viste sus dos capas:</p><ul><li><code>lsblk</code> muestra los <b>discos crudos</b> (filas que dicen <code>disk</code>). Eso es almacenamiento de <b>bloque</b>, lo mismo que vería un servidor con una LUN por iSCSI.</li><li><code>df -hT</code> muestra el <b>sistema de archivos</b> montado encima, que convierte bloques en carpetas. Mira la columna <code>Type</code>.</li></ul><p><b>Anota:</b> cuántos discos hay, de qué tamaño y qué tipo de sistema de archivos tiene <code>/</code>.</p>`},
+{t:"El byte que ocupa 4 KiB",m:10,code:'!echo -n "A" > uno.txt\n!stat uno.txt\n!du -h uno.txt',h:`<p>Crea un archivo con una sola letra y míralo por dentro:</p>`,after:`<ul><li><code>Size: 1</code>: tiene 1 byte de datos.</li><li><code>Blocks: 8</code> y <code>IO Block: 4096</code>: pero en disco ocupa 4096 bytes. <code>du</code> lo confirma: <code>4.0K</code>.</li></ul><p>El sistema de archivos reparte el disco en bloques de 4 KiB y un archivo siempre ocupa bloques enteros. Es como el tamaño mínimo de una trama Ethernet: aunque mandes 1 byte, la trama se rellena hasta 64.</p><p><b>Ahora a lo grande:</b> 1000 archivos de 1 byte.</p>`,code2:"!mkdir -p mil && for i in $(seq 1 1000); do echo -n A > mil/$i.txt; done\n!du -sh mil",after2:`<p>Son 1000 bytes de datos ocupando unos <b>4 MB</b>. Por eso no conviene guardar millones de archivos diminutos, como un archivo por cada línea de syslog.</p>`},
+{t:"Visita un almacén de objetos real",m:15,h:`<p>La agencia meteorológica de EE. UU. (NOAA) tiene datos abiertos en un <b>bucket de Amazon S3</b>, el equivalente de OBS en Huawei Cloud. Le vamos a hablar por HTTP, como una aplicación. Esta celda es Python (sin <code>!</code>):</p>`,code:`import requests, xml.etree.ElementTree as ET\n\nurl = "${BASE}?list-type=2&max-keys=5&delimiter=/"\nns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}\nraiz = ET.fromstring(requests.get(url).content)\n\nfor obj in raiz.findall("s3:Contents", ns):\n    print(obj.find("s3:Key", ns).text, "-", obj.find("s3:Size", ns).text, "bytes")\nfor p in raiz.findall("s3:CommonPrefixes", ns):\n    print("prefijo:", p.find("s3:Prefix", ns).text)`,after:`<p>Verás objetos como <code>ghcnd-countries.txt</code> y "carpetas" como <code>csv/</code>. Sorpresa: <b>en un bucket no hay carpetas</b>. Son prefijos de una clave larga que la consola dibuja como carpetas.</p><p>Ahora pide solo los <b>metadatos</b> del objeto, sin descargarlo, y después descárgalo y saca su MD5:</p>`,code2:`!curl -sI ${BASE}ghcnd-countries.txt\n!curl -s ${BASE}ghcnd-countries.txt -o paises.txt\n!md5sum paises.txt\n!head -5 paises.txt`,after2:`<p>Compara el <code>ETag</code> de la primera salida con el MD5: <b>son iguales</b> (<code>f1243f81...</code>). Es lo mismo que verificar el MD5 de un firmware antes de cargarlo en un router. Cada objeto es <b>clave + datos + metadatos</b>.</p>`},
+{t:"Rómpelo a propósito",m:5,code:"!printf 'Z' | dd of=paises.txt bs=1 seek=0 conv=notrunc\n!head -2 paises.txt\n!md5sum paises.txt",h:`<p>Tu copia está en un disco de bloques, así que ahí sí puedes cambiar un byte en medio del archivo. Vamos a corromperla:</p>`,after:`<ul><li>El primer país ahora empieza con <code>ZC</code>: cambiaste un byte en su sitio. Eso es acceso de bloque o archivo.</li><li>El MD5 <b>ya no coincide</b> con el ETag: la corrupción queda al descubierto.</li></ul><p>En un objeto de S3 u OBS no puedes cambiar un byte en su sitio: hay que volver a subir el objeto completo. Por eso el bloque sirve para datos que cambian a cada rato (bases de datos) y el objeto para datos que se escriben una vez (backups, logs, datasets).</p>`}];
+const QUIZ31=[
+["Un servidor ve un disco crudo remoto conectado por iSCSI. ¿Qué tipo de almacenamiento es?",["Bloque","Archivo","Objeto","Caché"],"iSCSI y Fibre Channel transportan comandos de bloque: es una SAN. El sistema de archivos lo pone el servidor."],
+["¿Qué par de protocolos usa típicamente un NAS?",["NFS y CIFS/SMB","iSCSI y FC","HTTP y HTTPS","SNMP y NETCONF"],"El NAS comparte archivos y carpetas; el sistema de archivos vive en el NAS."],
+["Millones de capturas pcap que se escriben una vez y se leen por HTTP. ¿Qué servicio de Huawei Cloud?",["OBS","EVS","SFS","ECS"],"OBS es objetos. EVS es bloque, SFS es archivo y ECS es cómputo."],
+["Con bloques de 4 KiB, ¿cuánto ocupa en disco un archivo de 5000 bytes?",["8 KiB","4 KiB","5000 bytes","16 KiB"],"Necesita 2 bloques: 2 x 4096 = 8192 bytes."],
+["¿Cuál es FALSA sobre el almacenamiento de objetos?",["Los buckets tienen carpetas reales anidadas","Cada objeto tiene clave, datos y metadatos","Se accede con una API sobre HTTP","Escala a miles de millones de objetos"],"El espacio es plano: las carpetas son prefijos."]];
+const DECKS=[
+{id:"b1",n:"Bloque 1 · Nube",c:[
+["Las 5 características de la nube según NIST","Autoservicio bajo demanda, acceso amplio por red, pool de recursos, elasticidad rápida y servicio medido."],
+["IaaS: ¿qué gestionas tú?","Sistema operativo, runtime, aplicación y datos. El proveedor pone hardware, red, almacenamiento y virtualización."],
+["PaaS: ¿qué gestionas tú?","Solo la aplicación y los datos. Ejemplo: ModelArts."],
+["Fórmula de disponibilidad","A = MTBF / (MTBF + MTTR)"],
+["99.9 % al año, ¿cuánto puede caer?","8.76 horas."],
+["99.99 % al año, ¿cuánto puede caer?","Unos 52.6 minutos."],
+["Equipos en serie","Se multiplican: A1 x A2 x ... El conjunto es peor que el peor equipo."],
+["Equipos en paralelo","1 - (1 - A1)(1 - A2)... Solo cae si fallan todos."]],
+q:[
+["Router con MTBF = 50 000 h y MTTR = 4 h. ¿Disponibilidad aproximada?",["99.992 %","99.9 %","99.99 %","99.2 %"],"50 000 / 50 004 = 0.99992."],
+["Router 99.9 %, switch 99.9 % y servidor 99.5 % en serie. ¿Disponibilidad total?",["99.30 %","99.5 %","99.9 %","99.77 %"],"0.999 x 0.999 x 0.995 = 0.993."],
+["Dos enlaces de 99 % en paralelo. ¿Disponibilidad?",["99.99 %","99 %","98.01 %","99.9 %"],"1 - 0.01 x 0.01 = 0.9999."],
+["ModelArts de Huawei Cloud es un ejemplo de:",["PaaS","IaaS","SaaS","On-premise"],"Te dan el entorno; tú pones código y datos."],
+["10 servidores al 15 % y máximo 80 % por host. ¿Cuántos hosts?",["2","1","3","10"],"10 x 0.15 / 0.8 = 1.875, se redondea hacia arriba a 2."]]},
+{id:"b2",n:"Bloque 2 · Cómputo",c:[
+["Hipervisor tipo 1 vs tipo 2","Tipo 1 va sobre el hardware (FusionCompute, ESXi, KVM). Tipo 2 va sobre un sistema operativo (VirtualBox)."],
+["¿En qué se basa FusionCompute?","En KVM. Es tipo 1."],
+["VRM y CNA","VRM gestiona todo (como vCenter). CNA es el host que ejecuta las VMs (como ESXi)."],
+["CPUs lógicas de un host","sockets x núcleos x hilos."],
+["Capacidad utilizable con HA","(n - f) / n. Con 4 hosts y 1 caída: 75 %."],
+["¿Cuándo converge la migración en vivo?","Solo si la VM ensucia memoria más lento de lo que copia la red: D < B."],
+["SR-IOV","La VM usa un trozo de una tarjeta física directo. Casi nativo, pero complica la migración."]],
+q:[
+["FusionCompute es un hipervisor:",["Tipo 1, basado en KVM","Tipo 2, sobre Windows","De contenedores","Solo de emulación"],"Va directo sobre el hardware."],
+["¿Qué componente de FusionCompute gestiona hosts, VMs, red y almacenamiento?",["VRM","CNA","BMC","La VM invitada"],"VRM es el cerebro."],
+["2 sockets x 16 núcleos x 2 hilos. ¿CPUs lógicas?",["64","32","16","128"],"2 x 16 x 2 = 64."],
+["Clúster de 4 hosts que tolera 1 caída. ¿Capacidad utilizable?",["75 %","50 %","25 %","100 %"],"(4 - 1) / 4."],
+["Host de 512 GB, el hipervisor reserva 16 GB, VMs de 16 GB. ¿Cuántas VMs?",["31","32","30","16"],"(512 - 16) / 16 = 31."]]},
+{id:"m31",n:"Misión 3.1 · Almacenamiento",c:[
+["Bloque: protocolos y uso","SCSI, iSCSI, Fibre Channel, NVMe. Discos de VMs y bases de datos (SAN)."],
+["Archivo: protocolos y uso","NFS y CIFS/SMB. Carpetas compartidas (NAS)."],
+["Objeto: qué tiene cada objeto","Clave + datos + metadatos en un bucket plano, por HTTP."],
+["Huawei Cloud: EVS, SFS y OBS","EVS bloque, SFS archivo, OBS objeto. En AWS: EBS, EFS, S3."],
+["¿Dónde vive el sistema de archivos?","SAN: en tu servidor. NAS: en el NAS. Objeto: no hay, solo claves."],
+["Archivo de 1 byte con bloques de 4 KiB","Ocupa 4 KiB."],
+["ETag de un objeto subido de una vez","Es el MD5 del contenido."],
+["¿Se puede cambiar un byte de un objeto en su sitio?","No. Se lee por rangos, pero para cambiarlo se sube entero."]],
+q:QUIZ31}];
+const $=i=>document.getElementById(i);
+const K="misiones-cloud-v1";
+let S={steps:{},quiz:{},rep:{},best:{},boss:false,done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",2600)}
+function points(){
+ let p=80;
+ if(S.done["3-1"])p+=10;
+ const q=S.quiz["3-1"]||{};if(QUIZ31.every((x,i)=>q[i]===0))p+=5;
+ const r=Object.values(S.rep).reduce((a,b)=>a+b,0);p+=Math.min(10,r*2);
+ return p;
+}
+function head(){
+ const p=points();let cur=RANKS[0],nx=null;
+ RANKS.forEach((r,i)=>{if(p>=r[0]){cur=r;nx=RANKS[i+1]||null}});
+ $("pts").textContent=p;$("rname").textContent=cur[1];
+ $("meter").style.width=nx?Math.round(100*(p-cur[0])/(nx[0]-cur[0]))+"%":"100%";
+ $("next").textContent=nx?`Faltan ${nx[0]-p} puntos para ${nx[1]}`:"Rango máximo";
+}
+const stepsDone=()=>STEPS.filter((s,i)=>S.steps[i]).length;
+function mapa(){
+ const sd=stepsDone(),started=sd>0||S.done["3-1"];
+ return `<section class="hero"><div class="w">
+ <h1>Aprende la nube jugando</h1>
+ <p>Cada misión es un objetivo concreto de 45 a 60 minutos que haces en el navegador. Sigues los pasos, respondes unas preguntas tipo examen y sumas puntos. Nada que instalar.</p>
+ <div class="big"><span>${S.done["3-1"]?"Misión cumplida. La siguiente llega pronto.":started?"Continúa donde te quedaste":"Tu siguiente misión"}</span><h3>Misión 3.1 · Tres formas de guardar un byte</h3><p>Bloque, archivo y objeto con las manos: discos de una VM real, un bucket público de S3 y un archivo corrompido a propósito. ${sd} de ${STEPS.length} pasos hechos.</p><div><a class="btn dark" href="#mision-3-1">${started?"Continuar":"Empezar misión"}</a></div></div>
+ <div class="how"><div><b>1</b>Abre la misión actual y sigue los pasos en orden. Cada código tiene un botón para copiarlo.</div><div><b>2</b>Marca cada paso como hecho y responde las 5 preguntas del final.</div><div><b>3</b>En ratos libres, repasa con tarjetas desde el iPhone. Todo suma puntos.</div></div>
+ </div></section>
+ <main class="w"><h2>Fase 1 · Fundamentos Cloud</h2><ol class="map">${BLOCKS.map(b=>`<li class="${b.st}"><span class="dot">${b.n}</span><div><h3>${b.link&&b.st!=="lock"?`<a href="${b.link}">${esc(b.t)}</a>`:esc(b.t)}</h3><small>${esc(b.d)}</small></div><span class="tag">${b.st==="done"?"Cumplido (lectura)":b.st==="now"?"En curso":"Bloqueado"}</span></li>`).join("")}</ol>
+ <h2>Bloque 3 · Misiones</h2><ol class="map">${MISSIONS3.map((m,i)=>{const d=S.done[m.id],st=d?"done":m.open?"now":"lock";return `<li class="${st}"><span class="dot">${m.id==="reto"?"R":m.id.slice(2)}</span><div><h3>${m.open?`<a href="#mision-${m.id}">${esc(m.t)}</a>`:esc(m.t)}</h3><small>${m.id==="reto"?"30 puntos":"10 puntos, +5 con checkpoint perfecto"}</small></div><span class="tag">${d?"Cumplida":m.open?"Disponible":"Llega al cumplir la anterior"}</span></li>`}).join("")}</ol>
+ <h2>Después</h2><table class="scroll"><tr><th>Fase</th><th>Qué construyes</th></tr><tr><td>2. Python y datos de red</td><td>Un cuaderno que convierte métricas de interfaces en tablas y gráficas (Colab, Kaggle)</td></tr><tr><td>3. Machine Learning (HCIA-AI)</td><td>Modelos que predicen el uso de un enlace y detectan tráfico raro</td></tr><tr><td>4. Proyecto aplicado</td><td>Detección de anomalías o un asistente de IA para tu red</td></tr></table>
+ <h2>Cómo se ganan puntos</h2><table><tr><td>Misión cumplida</td><td>10</td></tr><tr><td>Checkpoint perfecto</td><td>+5</td></tr><tr><td>Reto final de bloque</td><td>30</td></tr><tr><td>Ronda de repaso terminada</td><td>+2 (máx. 10 por bloque)</td></tr><tr><td>Bloques 1 y 2 (ya hechos)</td><td>80</td></tr></table></main>`;
+}
+const codeBox=(c,id)=>`<div class="code"><pre><code>${esc(c)}</code></pre><button data-copy="${id}">Copiar</button></div>`;
+function mision(){
+ const q=S.quiz["3-1"]||{};
+ return `<section class="hero"><div class="w"><p><a href="#mapa">Volver al mapa</a></p><h1>Misión 3.1 · Tres formas de guardar un byte</h1>
+ <p><b>El encargo.</b> Tu jefe te escribe: "Necesito guardar tres cosas: los discos de las VMs del NMS, la carpeta compartida con los diagramas de red y los backups diarios de configuración de 2000 equipos. ¿Dónde va cada una?" Al terminar sabrás responderle.</p>
+ <p>45 a 60 minutos · Google Colab · 10 puntos, +5 con checkpoint perfecto</p></div></section>
+ <main class="w"><h2>Briefing: la idea en 3 minutos</h2><p>Los tres guardan bytes. La diferencia es <b>cómo los pides</b>.</p>
+ <div class="types">${[["Bloque",'"Dame el bloque 1532"',"Como la capa 2: mueve tramas sin saber qué app hay encima","SCSI, iSCSI, Fibre Channel","Discos de VMs, bases de datos","EVS (AWS: EBS)"],["Archivo",'"Dame /diagramas/core.vsdx"',"Como un servidor TFTP o FTP con carpetas de configs","NFS, CIFS/SMB","Carpetas compartidas (NAS)","SFS (AWS: EFS)"],["Objeto",'"GET https://bucket/backups/R1.cfg"',"Como pedir una página web por su URL","HTTP (API REST)","Backups, logs, datasets para IA","OBS (AWS: S3)"]].map(t=>`<div class="type"><h3>${t[0]}</h3><code>${esc(t[1])}</code><dl><dt>Se parece a</dt><dd>${t[2]}</dd><dt>Protocolos</dt><dd>${t[3]}</dd><dt>Uso</dt><dd>${t[4]}</dd><dt>Huawei</dt><dd>${t[5]}</dd></dl></div>`).join("")}</div>
+ <p class="tip">La pista clave: ¿dónde vive el sistema de archivos? En bloque, lo pone tu servidor. En archivo, el NAS. En objeto no hay: solo claves.</p>
+ <h2>Pasos (${stepsDone()} de ${STEPS.length})</h2>
+ ${STEPS.map((s,i)=>`<div class="step ${S.steps[i]?"ok":""}" id="paso-${i}"><div class="sh"><h3>Paso ${i+1}. ${esc(s.t)}</h3><span class="min">${s.m} min</span></div>${s.h}${s.code?codeBox(s.code,i+"a"):""}${s.after||""}${s.code2?codeBox(s.code2,i+"b"):""}${s.after2||""}<label class="check"><input type="checkbox" data-step="${i}" ${S.steps[i]?"checked":""}> Paso hecho</label></div>`).join("")}
+ <h2>Checkpoint tipo HCIA</h2><p>Responde las cinco. Si aciertas todas al primer intento, ganas +5.</p>
+ ${QUIZ31.map((x,i)=>{const a=q[i],ord=x.ord||(x.ord=mix([0,1,2,3]));return `<div class="q"><h3>${i+1}. ${esc(x[0])}</h3>${ord.map(o=>{let c="opt";if(a!=null){if(o===0)c+=" right";else if(o===a)c+=" wrong"}return `<button class="${c}" data-q="${i}" data-o="${o}" ${a!=null?"disabled":""}>${esc(x[1][o])}</button>`}).join("")}${a!=null?`<div class="exp">${a===0?"Correcto. ":"No. "}${esc(x[2])}</div>`:""}</div>`}).join("")}
+ <h2>Tu respuesta al jefe</h2><p>Piénsala antes de abrir la propuesta.</p>
+ <details><summary>Ver una propuesta</summary><ul><li><b>Discos de las VMs del NMS: bloque</b> (una LUN en SAN, o EVS). El sistema operativo escribe pedacitos todo el tiempo.</li><li><b>Carpeta de diagramas: archivo</b> (NAS con NFS/SMB, o SFS). Varias personas abren los mismos archivos por ruta.</li><li><b>Backups de 2000 equipos: objeto</b> (OBS). Se escriben una vez, crecen sin límite práctico, son baratos y se verifican con el ETag.</li></ul></details>
+ <div class="done-box">${S.done["3-1"]?`<h3>Misión cumplida</h3><p>Sumaste tus puntos. Ahora haz una ronda de repaso y avisa para desbloquear la Misión 3.2.</p><a class="btn go" href="#repaso">Ir al repaso</a>`:`<h3>¿Terminaste?</h3><p>Necesitas los ${STEPS.length} pasos marcados y las 5 preguntas respondidas.</p><button class="go" id="finish">Cobrar misión</button>`}</div></main>`;
+}
+let rp={deck:"m31",mode:"cards"},run=null;
+function rstart(){const d=DECKS.find(x=>x.id===rp.deck);run=rp.mode==="cards"?{q:mix(d.c.map((c,i)=>i)),done:0,open:false,total:d.c.length}:{q:mix(d.q.map((c,i)=>i)),i:0,ok:0,ans:null,ord:null}}
+function repaso(){
+ if(!run)rstart();const d=DECKS.find(x=>x.id===rp.deck);let body;
+ if(rp.mode==="cards"){
+  if(!run.q.length)body=`<div class="card"><div class="f">Ronda terminada: +2 puntos.</div></div><div class="acts"><button class="go" data-r="again">Otra ronda</button><button class="ghost" data-r="quiz">Pasar al quiz</button></div>`;
+  else{const c=d.c[run.q[0]];body=`<p class="prog">${run.done} de ${run.total}</p><div class="card"><button class="flip" data-r="flip" aria-expanded="${run.open}"><span class="min">${run.open?"Respuesta":"Toca la tarjeta para ver la respuesta"}</span><div class="f">${esc(c[0])}</div>${run.open?`<div class="b">${esc(c[1])}</div>`:""}</button></div>${run.open?`<div class="acts"><button class="no" data-r="rep">Repasar otra vez</button><button class="go" data-r="knew">La sabía</button></div>`:""}`}
+ }else{
+  if(run.i>=run.q.length){const p=Math.round(100*run.ok/run.q.length);body=`<div class="card"><div class="f">${p} % correctas. ${p>=80?"Nivel de examen.":"La meta es 80 %."}</div><div class="b">Quiz terminado: +2 puntos.</div></div><div class="acts"><button class="go" data-r="again">Otro intento</button><button class="ghost" data-r="cards">Ver tarjetas</button></div>`}
+  else{const x=d.q[run.q[run.i]];run.ord=run.ord||mix([0,1,2,3]);body=`<p class="prog">Pregunta ${run.i+1} de ${run.q.length}</p><div class="q"><h3>${esc(x[0])}</h3>${run.ord.map(o=>{let c="opt";if(run.ans!=null){if(o===0)c+=" right";else if(o===run.ans)c+=" wrong"}return `<button class="${c}" data-ro="${o}" ${run.ans!=null?"disabled":""}>${esc(x[1][o])}</button>`}).join("")}${run.ans!=null?`<div class="exp">${run.ans===0?"Correcto. ":"No. "}${esc(x[2])}</div><div class="acts"><span></span><button class="go" data-r="next">Siguiente</button></div>`:""}</div>`}
+ }
+ return `<section class="hero"><div class="w"><h1>Repaso de 5 minutos</h1><p>Ideal para el iPhone: tarjetas para memorizar y un quiz tipo examen. Cada ronda terminada suma 2 puntos.</p></div></section><main class="w"><h2>Elige tema</h2><div class="row">${DECKS.map(x=>`<button class="chip" data-deck="${x.id}" aria-pressed="${x.id===rp.deck}">${esc(x.n)}</button>`).join("")}</div><div class="row" style="margin-top:8px"><button class="chip" data-r="cards" aria-pressed="${rp.mode==="cards"}">Tarjetas</button><button class="chip" data-r="quiz" aria-pressed="${rp.mode==="quiz"}">Quiz</button></div><div style="margin-top:18px">${body}</div></main>`;
+}
+function route(){
+ const h=location.hash.slice(1)||"mapa";
+ const v=h==="mision-3-1"?mision():h==="repaso"?repaso():mapa();
+ $("view").innerHTML=v;head();
+ document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+(h==="mapa"||!["mision-3-1","repaso"].includes(h)?"mapa":h)?"page":"false"));
+}
+function rerender(keep){const y=scrollY;route();if(keep)scrollTo(0,y)}
+const repDone=()=>{S.rep[rp.deck]=(S.rep[rp.deck]||0)+1;save();toast("Repaso terminado: +2 puntos")};
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.copy){const[i,k]=[t.dataset.copy.slice(0,-1),t.dataset.copy.slice(-1)];const s=STEPS[+i];const txt=k==="a"?s.code:s.code2;
+  navigator.clipboard?.writeText(txt).then(()=>{t.textContent="Copiado";setTimeout(()=>t.textContent="Copiar",1500)},()=>toast("No se pudo copiar: selecciona el texto a mano"));return}
+ if(t.dataset.q!=null){const i=+t.dataset.q;S.quiz["3-1"]=S.quiz["3-1"]||{};if(S.quiz["3-1"][i]==null){S.quiz["3-1"][i]=+t.dataset.o;save();rerender(true)}return}
+ if(t.id==="finish"){const qa=S.quiz["3-1"]||{};if(stepsDone()<STEPS.length){toast("Te faltan pasos por marcar");return}if(QUIZ31.some((x,i)=>qa[i]==null)){toast("Te faltan preguntas del checkpoint");return}S.done["3-1"]=true;save();rerender(true);toast(QUIZ31.every((x,i)=>qa[i]===0)?"Misión cumplida: +10 y +5 de bonus":"Misión cumplida: +10 puntos");return}
+ if(t.dataset.deck){rp.deck=t.dataset.deck;rstart();rerender(true);return}
+ const r=t.dataset.r;if(r!=null&&t.dataset.ro==null){
+  if(r==="cards"||r==="quiz"){rp.mode=r;rstart()}
+  else if(r==="again")rstart();
+  else if(r==="flip")run.open=!run.open;
+  else if(r==="knew"||r==="rep"){const x=run.q.shift();if(r==="rep")run.q.push(x);else run.done++;run.open=false;if(!run.q.length)repDone()}
+  else if(r==="next"){run.i++;run.ans=null;run.ord=null;if(run.i>=run.q.length)repDone()}
+  rerender(true);return}
+ if(t.dataset.ro!=null&&run.ans==null){run.ans=+t.dataset.ro;if(run.ans===0)run.ok++;rerender(true)}
+});
+document.addEventListener("change",e=>{const c=e.target;if(c.dataset&&c.dataset.step!=null){S.steps[c.dataset.step]=c.checked;save();rerender(true)}});
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+route();
+}
+</script>
+</body>
+</html>
